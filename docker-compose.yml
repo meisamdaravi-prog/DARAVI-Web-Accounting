@@ -1,0 +1,60 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - app_storage:/var/www/html/storage
+    networks: [daravi]
+    restart: unless-stopped
+
+  web:
+    image: nginx:1.27-alpine
+    depends_on: [app]
+    ports:
+      - "80:80"
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - app_storage:/var/www/html/storage:ro
+      - ./public:/var/www/html/public:ro
+    networks: [daravi]
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-daravi_accounting}
+      POSTGRES_USER: ${DB_USERNAME:-daravi}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change-this-db-password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-daravi} -d ${DB_DATABASE:-daravi_accounting}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [daravi]
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    networks: [daravi]
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  app_storage:
+
+networks:
+  daravi:
+    driver: bridge

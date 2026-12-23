@@ -1,0 +1,8 @@
+DARAVI Architecture v2.0 documentation package
+
+Upload the contents of the docs/ folder into the docs/ directory at the root of
+DARAVI-Web-Accounting. If docs/ already exists, merge the files; do not delete
+existing files yet. Review the package before treating proposed items as final.
+
+No application source code, database migration, or deployment configuration is
+included in this package. It is an architecture/documentation baseline only.

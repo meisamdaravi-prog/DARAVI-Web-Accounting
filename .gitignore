@@ -1,7 +1,0 @@
-/vendor
-/node_modules
-/public/build
-/.env
-/storage/*.key
-/backups
-.DS_Store
